@@ -1,17 +1,16 @@
 [project]
-name = "projectsx"
+name = "autopoiesis"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-authors = [
-    { name = "Raptor7657", email = "arapovd47@gmail.com" }
-]
 requires-python = ">=3.11"
-dependencies = []
-
-[project.scripts]
-projectsx = "projectsx:main"
-
-[build-system]
-requires = ["uv_build>=0.13.13,<0.14.0"]
-build-backend = "uv_build"
+dependencies = [
+    "anndata>=0.12.19",
+    "cellxgene-census>=1.18.0",
+    "igraph>=1.0.0",
+    "jupyterlab>=4.6.7",
+    "leidenalg>=0.12.0",
+    "matplotlib>=3.11.2",
+    "scanpy>=1.11.5",
+    "seaborn>=0.13.2",
+]
