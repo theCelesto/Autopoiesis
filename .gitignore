@@ -1,0 +1,16 @@
+﻿# Биоинформатические и табличные данные
+*.h5ad
+*.h5
+*.csv
+*.tsv
+*.gz
+*.loom
+*.mtx
+data/
+
+# Окружения и кэш Python / Jupyter
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
