@@ -9,15 +9,17 @@ Reproducible single-cell RNA-seq analysis pipeline for aged mouse brain tissue.
 │   ├── preprocessing.py    # QC metrics, filtering, normalization, PCA, UMAP, Leiden
 │   ├── integration.py      # Harmony batch correction
 │   ├── pseudobulk.py       # Donor-level pseudobulk aggregation and PyDESeq2
-│   └── enrichment.py       # Enrichr ORA, Preranked GSEA, and LIANA CCC
+│   ├── enrichment.py       # Enrichr ORA, Preranked GSEA, and LIANA CCC
+│   └── dynamics.py         # Diffusion Pseudotime (DPT) and CollecTRI TF activity
 ├── notebooks/
 │   ├── 00_pbmc3k_setup_check.ipynb
 │   ├── 01_mouse_brain_qc_umap.ipynb
 │   ├── 02_markers_and_harmony.ipynb
 │   ├── 03_pseudobulk_aging_de.ipynb
 │   ├── 04_pathway_enrichment_gsea.ipynb
-│   └── 05_cell_cell_communication_liana.ipynb
-├── figures/                # Exported QC, UMAP, DE, GSEA, and CCC plots
+│   ├── 05_cell_cell_communication_liana.ipynb
+│   └── 06_tf_activity_and_trajectories.ipynb
+├── figures/                # Exported QC, UMAP, DE, GSEA, CCC, DPT, and TF plots
 └── data/                   # Local .h5ad and .csv files (gitignored)
 ```
 
@@ -28,6 +30,7 @@ Reproducible single-cell RNA-seq analysis pipeline for aged mouse brain tissue.
 3. **Donor-Level Pseudobulk DE (`03_pseudobulk_aging_de.ipynb`):** *Tabula Muris Senis* brain microglia (Smart-seq2, 14 donors, 12,948 cells). Pseudobulk aggregation and `PyDESeq2` (`~ sex + age_group`) identifying 1,044 aging-associated genes (`padj < 0.05`, `|log2FC| > 1`; top markers: `Cxcl13`, `H2-D1`, `H2-Q6`, `Bst2`, `Acod1`, `Ccl5`).
 4. **Pathway Enrichment (`04_pathway_enrichment_gsea.ipynb`):** Enrichr ORA and Preranked GSEA (`gseapy`) confirming upregulation of cytokine/interferon signaling, MHC-I/immunoproteasome, and ribosome biogenesis alongside downregulation of `SIRT1` and Notch pathways.
 5. **Cell-Cell Communication (`05_cell_cell_communication_liana.ipynb`):** Consensus ligand-receptor inference (`LIANA`, `mouseconsensus`) highlighting `ARO` as the primary signaling hub (`Cd44` ECM remodeling axis) and `IRO`-specific immune signaling (`H2-K1 — Aplp2`, `B2m — Tfrc`).
+6. **Trajectories & Regulatory Networks (`06_tf_activity_and_trajectories.ipynb`):** Diffusion Pseudotime (`DPT`) mapping the transition from `Mal+` homeostatic oligodendrocytes toward `Stat1+/B2m+` `IRO` states, and CollecTRI TF inference (`decoupler`) identifying `Ciita`, `Rfxap`, `Nfkb1`/`Rela`, and `Irf1`/`Irf2` as master regulators of microglial aging.
 
 ## Setup
 
