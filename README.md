@@ -1,30 +1,37 @@
-# Autopoiesis — Single-Cell Brain Transcriptomics Pipeline
+# Autopoiesis
 
-Воспроизводимый пайплайн для анализа данных одиночных клеток (scRNA-seq) стареющего мозга мыши на базе Scanpy.
+Reproducible single-cell RNA-seq analysis pipeline for aged mouse brain tissue.
 
-## Структура репозитория
-- `notebooks/00_pbmc3k_setup_check.ipynb` — проверка окружения и базового пайплайна на эталонном датасете PBMC 3k.
-- `notebooks/01_mouse_brain_qc_umap.ipynb` — сквозной анализ олигодендроцитов стареющего мозга мыши (24 мес., серое и белое вещество): контроль качества (QC), фильтрация, нормализация, отбор HVG, PCA, UMAP, кластеризация Leiden и проверка маркерных генов.
-- `figures/` — экспортированные графики QC, дисперсии PCA, UMAP-кластеров и экспрессии маркеров.
-- `data/` — локальная директория для `.h5ad` файлов (исключена из Git).
+## Repository Structure
 
-## Основные наблюдения (Dataset: Aged Mouse Oligodendrocytes, n = 5,906 cells)
-1. **Контроль качества:** после фильтрации (`1500 < n_genes < 5500`, `pct_counts_mt < 10%`) сохранено 97.6% клеток (5 906 из 6 051) и 13 178 экспрессируемых генов.
-2. **Биологическая гетерогенность:** на UMAP выделяются гомеостатические популяции (`Oligo1`, `Oligo2`), возраст-ассоциированные (`ARO`) и интерферон-отвечающие (`IRO`) олигодендроциты, а также градиент между серым (`brain gray matter`) и белым (`brain white matter`) веществом.
-3. **Технические батчи:** клетки первого раунда секвенирования (`1stRound`) формируют обособленные кластеры (5 и 6), что определяет следующую задачу — коррекцию батч-эффектов (`Harmony` / `scVI`).
+```text
+├── src/autopoiesis/
+│   ├── preprocessing.py    # QC metrics, filtering, normalization, PCA, UMAP, Leiden
+│   ├── integration.py      # Harmony batch correction
+│   ├── pseudobulk.py       # Donor-level pseudobulk aggregation and PyDESeq2
+│   └── enrichment.py       # Enrichr ORA, Preranked GSEA, and LIANA CCC
+├── notebooks/
+│   ├── 00_pbmc3k_setup_check.ipynb
+│   ├── 01_mouse_brain_qc_umap.ipynb
+│   ├── 02_markers_and_harmony.ipynb
+│   ├── 03_pseudobulk_aging_de.ipynb
+│   ├── 04_pathway_enrichment_gsea.ipynb
+│   └── 05_cell_cell_communication_liana.ipynb
+├── figures/                # Exported QC, UMAP, DE, GSEA, and CCC plots
+└── data/                   # Local .h5ad and .csv files (gitignored)
+```
 
-## Воспроизведение окружения
+## Pipeline Overview
+
+1. **QC & Clustering (`01_mouse_brain_qc_umap.ipynb`):** Aged mouse brain oligodendrocytes (10x Genomics, 5,906 cells post-QC). Filtering, log-normalization, HVG selection, PCA, UMAP, Leiden clustering, and canonical marker validation (`Mbp`, `Plp1`, `Mog`).
+2. **Markers & Batch Integration (`02_markers_and_harmony.ipynb`):** Wilcoxon marker discovery identifying age-related (`ARO`: `Serpina3n`, `C4b`) and interferon-responsive (`IRO`: `Stat1`, `B2m`, `Ifi27l2a`) oligodendrocytes, followed by `Harmony` batch correction (`1stRound` vs `2ndRound`).
+3. **Donor-Level Pseudobulk DE (`03_pseudobulk_aging_de.ipynb`):** *Tabula Muris Senis* brain microglia (Smart-seq2, 14 donors, 12,948 cells). Pseudobulk aggregation and `PyDESeq2` (`~ sex + age_group`) identifying 1,044 aging-associated genes (`padj < 0.05`, `|log2FC| > 1`; top markers: `Cxcl13`, `H2-D1`, `H2-Q6`, `Bst2`, `Acod1`, `Ccl5`).
+4. **Pathway Enrichment (`04_pathway_enrichment_gsea.ipynb`):** Enrichr ORA and Preranked GSEA (`gseapy`) confirming upregulation of cytokine/interferon signaling, MHC-I/immunoproteasome, and ribosome biogenesis alongside downregulation of `SIRT1` and Notch pathways.
+5. **Cell-Cell Communication (`05_cell_cell_communication_liana.ipynb`):** Consensus ligand-receptor inference (`LIANA`, `mouseconsensus`) highlighting `ARO` as the primary signaling hub (`Cd44` ECM remodeling axis) and `IRO`-specific immune signaling (`H2-K1 — Aplp2`, `B2m — Tfrc`).
+
+## Setup
+
 ```bash
 uv sync
 uv run jupyter lab
-
 ```
-```
-- `notebooks/02_markers_and_harmony.ipynb` — поиск маркерных генов кластеров (тест Уилкоксона), идентификация возраст-ассоциированных (`ARO`: `Serpina3n`, `C4b`) и интерферон-отвечающих (`IRO`: `Stat1`, `B2m`, `Ifi27l2a`) олигодендроцитов, а также коррекция технического батч-эффекта (`1stRound` vs `2ndRound`) с помощью `Harmony`.
-- `notebooks/03_pseudobulk_aging_de.ipynb` — псевдобалк-агрегация микроглии *Tabula Muris Senis* (Smart-seq2, 14 доноров, 12 948 клеток) и строгий анализ дифференциальной экспрессии при старении (`PyDESeq2`, модель `~ sex + age_group`, 1 044 значимых гена, ключевые маркеры: `Cxcl13`, `H2-D1`, `H2-Q6`, `Bst2`, `Acod1`, `Ccl5`).
-
-## Блок 6: Функциональный анализ путей (ORA и Preranked GSEA)
-- `notebooks/04_pathway_enrichment_gsea.ipynb` — перевод списка дифференциально экспрессируемых генов старения микроглии в биологические каскады с помощью `gseapy` (Enrichr ORA + Preranked GSEA по статистике Вальда `PyDESeq2`). Подтверждена активация цитокинового и интерферонового сигналинга, иммунопротеасомы/MHC-I и рибосомного биогенеза при подавлении `SIRT1` и Notch-сигналинга.
-
-## Блок 7: Анализ межклеточной коммуникации (LIANA)
-- `notebooks/05_cell_cell_communication_liana.ipynb` — консенсусный лиганд-рецепторный анализ (`LIANA`: CellPhoneDB, NATMI, Connectome, SingleCellSignalR) на субпопуляциях олигодендроцитов (`Oligo1`, `Oligo2`, `ARO`, `IRO`). Выявлена ведущая роль `ARO` как сигнального хаба (`Cd44`-ось ремоделирования матрикса: `Vim`, `Timp2`, `Lama2`) и трансляция специфичных сигналов `H2-K1 — Aplp2` и `B2m — Tfrc` от `IRO`.
