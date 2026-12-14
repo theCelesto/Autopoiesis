@@ -25,3 +25,6 @@ uv run jupyter lab
 
 ## Блок 6: Функциональный анализ путей (ORA и Preranked GSEA)
 - `notebooks/04_pathway_enrichment_gsea.ipynb` — перевод списка дифференциально экспрессируемых генов старения микроглии в биологические каскады с помощью `gseapy` (Enrichr ORA + Preranked GSEA по статистике Вальда `PyDESeq2`). Подтверждена активация цитокинового и интерферонового сигналинга, иммунопротеасомы/MHC-I и рибосомного биогенеза при подавлении `SIRT1` и Notch-сигналинга.
+
+## Блок 7: Анализ межклеточной коммуникации (LIANA)
+- `notebooks/05_cell_cell_communication_liana.ipynb` — консенсусный лиганд-рецепторный анализ (`LIANA`: CellPhoneDB, NATMI, Connectome, SingleCellSignalR) на субпопуляциях олигодендроцитов (`Oligo1`, `Oligo2`, `ARO`, `IRO`). Выявлена ведущая роль `ARO` как сигнального хаба (`Cd44`-ось ремоделирования матрикса: `Vim`, `Timp2`, `Lama2`) и трансляция специфичных сигналов `H2-K1 — Aplp2` и `B2m — Tfrc` от `IRO`.
